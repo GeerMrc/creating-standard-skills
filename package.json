@@ -1,0 +1,46 @@
+{
+  "name": "creating-standard-skills",
+  "version": "1.0.0",
+  "description": "Agent Skills 标准化开发技能 - 根据官方标准快速创建符合规范的技能项目结构",
+  "main": "SKILL.md",
+  "directories": {
+    "lib": "scripts",
+    "doc": "reference.md",
+    "example": "examples.md"
+  },
+  "scripts": {
+    "validate": "./scripts/validate.sh -a .",
+    "test": "./scripts/validate.sh -v .",
+    "create-skill": "./scripts/init.sh",
+    "clean": "rm -rf test-skill temp-*",
+    "build": "echo 'Building skill package...' && npm run validate"
+  },
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "skill-development",
+    "automation",
+    "development-tools"
+  ],
+  "author": "Maric",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maric/creating-standard-skills.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maric/creating-standard-skills/issues"
+  },
+  "homepage": "https://github.com/maric/creating-standard-skills#readme",
+  "engines": {
+    "bash": ">=4.0",
+    "git": ">=2.0"
+  },
+  "skill": {
+    "type": "anthropic",
+    "category": "development-tools",
+    "compatibility": [
+      "claude-code-cli"
+    ]
+  }
+}

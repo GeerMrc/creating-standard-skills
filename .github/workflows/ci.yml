@@ -1,0 +1,156 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ development, main ]
+  pull_request:
+    branches: [ development, main ]
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  validate:
+    name: 验证项目
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置环境
+      run: |
+        chmod +x scripts/*.sh
+
+    - name: 验证技能规范
+      run: |
+        ./scripts/validate.sh -a .
+
+  test:
+    name: 测试功能
+    runs-on: ubuntu-latest
+    needs: validate
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置环境
+      run: |
+        chmod +x scripts/*.sh
+
+    - name: 测试技能创建
+      run: |
+        ./scripts/init.sh test-skill -t basic -d "测试技能" -f
+
+    - name: 验证创建的技能
+      run: |
+        ./scripts/validate.sh test-skill -a
+
+    - name: 清理测试文件
+      run: |
+        rm -rf test-skill
+
+  build:
+    name: 构建项目
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置环境
+      run: |
+        chmod +x scripts/*.sh
+
+    - name: 构建技能包
+      run: |
+        ./scripts/build.sh -t -c all
+
+    - name: 验证构建结果
+      run: |
+        ls -la dist/
+        ./dist/skill/scripts/validate.sh dist/skill
+
+    - name: 上传构建产物
+      uses: actions/upload-artifact@v4
+      with:
+        name: skill-package
+        path: dist/
+        retention-days: 30
+
+  security:
+    name: 安全检查
+    runs-on: ubuntu-latest
+    needs: validate
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 检查敏感信息
+      run: |
+        # 检查是否有硬编码的密钥或密码
+        if grep -r -i "password\|secret\|key\|token" --include="*.sh" --include="*.md" . | grep -v ".git" | grep -v "node_modules"; then
+          echo "发现潜在的敏感信息"
+          exit 1
+        fi
+
+    - name: 检查脚本安全性
+      run: |
+        # 检查脚本是否有安全问题
+        for script in scripts/*.sh; do
+          if [ -f "$script" ]; then
+            # 检查是否有未引用的变量
+            bash -n "$script"
+            # 检查是否有危险操作
+            if grep -q "rm -rf /\|chmod 777\|wget.*\|curl.*|" "$script"; then
+              echo "发现潜在的危险操作: $script"
+              exit 1
+            fi
+          fi
+        done
+
+  release:
+    name: 发布准备
+    runs-on: ubuntu-latest
+    needs: [build, security]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: 设置环境
+      run: |
+        chmod +x scripts/*.sh
+
+    - name: 获取版本信息
+      id: version
+      run: |
+        # 从package.json获取版本号或使用标签
+        if [ -f "package.json" ]; then
+          VERSION=$(grep '"version"' package.json | cut -d '"' -f 4)
+          echo "version=v$VERSION" >> $GITHUB_OUTPUT
+        else
+          echo "version=latest" >> $GITHUB_OUTPUT
+        fi
+
+    - name: 构建发布包
+      run: |
+        ./scripts/build.sh -t -c all
+
+    - name: 创建发布
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ steps.version.outputs.version }}
+        name: "Agent Skills 标准化开发技能 ${{ steps.version.outputs.version }}"
+        body_path: "${{ steps.version.outputs.version }}_RELEASE_NOTES.md"
+        files: dist/*
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
