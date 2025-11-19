@@ -198,7 +198,7 @@ fi
 # 检查可选项目
 if [ "$check_all" = true ]; then
     # 检查可选目录
-    local optional_dirs=("scripts" "templates")
+    optional_dirs=("scripts" "templates")
     for dir in "${optional_dirs[@]}"; do
         if [ -d "$skill_dir/$dir" ]; then
             add_result "info" "✓ $dir 目录存在"
@@ -208,7 +208,7 @@ if [ "$check_all" = true ]; then
     done
 
     # 检查可选文件
-    local optional_files=("README.md" "reference.md" "examples.md")
+    optional_files=("README.md" "reference.md" "examples.md")
     for file in "${optional_files[@]}"; do
         if [ -f "$skill_dir/$file" ]; then
             add_result "info" "✓ $file 文件存在"
