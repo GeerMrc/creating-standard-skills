@@ -1,0 +1,171 @@
+# GitHub 仓库配置
+
+## 仓库基本信息
+repository:
+  name: "creating-standard-skills"
+  description: "Agent Skills 标准化开发技能 - 根据官方标准快速创建符合规范的技能项目结构"
+  homepage: "https://github.com/maric/creating-standard-skills"
+  topics:
+    - "claude-code"
+    - "agent-skills"
+    - "skill-development"
+    - "automation"
+    - "development-tools"
+    - "anthropic"
+    - "claude"
+
+## 分支设置
+branches:
+  default: "main"
+  protection:
+    main:
+      required_status_checks:
+        strict: true
+        contexts:
+          - "validate"
+          - "test"
+          - "build"
+          - "security"
+      enforce_admins: true
+      required_pull_request_reviews:
+        required_approving_review_count: 1
+        dismiss_stale_reviews: true
+        require_code_owner_reviews: false
+    development:
+      required_status_checks:
+        strict: false
+        contexts:
+          - "validate"
+      enforce_admins: false
+      required_pull_request_reviews:
+        required_approving_review_count: 0
+
+## 协作者管理
+collaborators:
+  maintainers:
+    - "maric"  # 仓库所有者
+  reviewers:
+    # 可以添加其他维护者
+
+## 安全设置
+security:
+  enable_vulnerability_alerts: true
+  enable_automated_security_fixes: true
+  enable_dependency_graph: true
+
+## 功能设置
+features:
+  issues: true
+  projects: true
+  wiki: false
+  discussions: true
+  actions: true
+  pages: false
+
+## 自动化规则
+automation:
+  auto_merge:
+    enabled: false
+    method: "squash"
+
+  auto_delete_head_branch: true
+
+  issue_labels:
+    bug:
+      name: "bug"
+      color: "d73a4a"
+    enhancement:
+      name: "enhancement"
+      color: "a2eeef"
+    question:
+      name: "question"
+      color: "fef2c0"
+    documentation:
+      name: "documentation"
+      color: "0075ca"
+    good first issue:
+      name: "good first issue"
+      color: "7057ff"
+    help wanted:
+      name: "help wanted"
+      color: "008672"
+
+## 发布设置
+releases:
+  create_releases_from_tags: true
+  latest_release_as_default: true
+  prerelease_pattern: "alpha|beta|rc"
+
+## 项目管理
+projects:
+  skill-development:
+    name: "技能开发路线图"
+    description: "Agent Skills 标准化开发功能的开发和发布计划"
+    columns:
+      - name: "Backlog"
+        automation: "when issue is labeled 'enhancement', add to Backlog"
+      - name: "In Progress"
+        automation: "when issue is labeled 'in progress', add to In Progress"
+      - name: "Testing"
+        automation: "when issue is labeled 'testing', add to Testing"
+      - name: "Done"
+        automation: "when issue is labeled 'done', add to Done"
+
+## 通知设置
+notifications:
+  default:
+    - "maric"  # 默认通知维护者
+
+  issues:
+    opened: true
+    closed: true
+    edited: false
+
+  pull_requests:
+    opened: true
+    closed: true
+    merged: true
+    edited: false
+
+## 集成设置
+integrations:
+  continuous_integration:
+    enabled: true
+    services:
+      - "GitHub Actions"
+
+  code_coverage:
+    enabled: false
+
+  dependency_management:
+    enabled: true
+
+## 网站设置（如果启用）
+pages:
+  source:
+    branch: "gh-pages"
+    path: "/"
+
+  custom_domain: null
+  https_enforced: false
+
+## 社区健康文件
+community:
+  health_files:
+    code_of_conduct: null  # 可选
+    contributing: "CONTRIBUTING.md"
+    issue_template: ".github/ISSUE_TEMPLATE.md"
+    pull_request_template: ".github/PULL_REQUEST_TEMPLATE.md"
+    security: "SECURITY.md"  # 可选
+
+## 环境变量配置
+environments:
+  production:
+    name: "production"
+    protection_rules:
+      required_reviewers: []
+      wait_timer: 0
+      prevent_self_review: false
+    deployment_branch_policy:
+      protected_branches: false
+      custom_branch_policies: false

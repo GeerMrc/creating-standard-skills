@@ -175,14 +175,22 @@ build_skill() {
     if [ -d "templates" ]; then
         log_info "复制模板文件..."
         mkdir -p "$skill_dir/templates"
-        cp -r templates/* "$skill_dir/templates/"
+        if [ "$(ls -A templates/ 2>/dev/null)" ]; then
+            cp -r templates/* "$skill_dir/templates/"
+        else
+            log_info "templates 目录为空，跳过复制"
+        fi
     fi
 
     # 复制示例
     if [ -d "examples" ]; then
         log_info "复制示例文件..."
         mkdir -p "$skill_dir/examples"
-        cp -r examples/* "$skill_dir/examples/"
+        if [ "$(ls -A examples/ 2>/dev/null)" ]; then
+            cp -r examples/* "$skill_dir/examples/"
+        else
+            log_info "examples 目录为空，跳过复制"
+        fi
     fi
 
     # 验证构建的技能
